@@ -99,12 +99,14 @@ public sealed class RegionsController : Controller
 
     private static decimal ParseDecimal(string? value)
     {
-        if (decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var result))
+        if (string.IsNullOrWhiteSpace(value))
         {
-            return result;
+            return 0;
         }
 
-        if (decimal.TryParse(value, NumberStyles.Any, CultureInfo.CurrentCulture, out result))
+        var normalized = value.Trim().Replace(',', '.');
+
+        if (decimal.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out var result))
         {
             return result;
         }
