@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Regions.API.Middleware;
 using Regions.Data.Database;
 using Regions.Data.Interfaces;
 using Regions.Data.Repositories;
@@ -31,6 +32,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthorization();
 
