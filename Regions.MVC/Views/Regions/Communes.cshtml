@@ -1,18 +1,18 @@
 @model IReadOnlyList<CommuneViewModel>
 @{
-    ViewData["Title"] = "Communes";
+    ViewData["Title"] = "Comunas";
     var regionId = (int)ViewData["RegionId"]!;
 }
 
 <div class="mb-6">
-    <a asp-controller="Regions" asp-action="Index" class="text-sm text-indigo-600 hover:underline">&larr; Back to regions</a>
+    <a asp-controller="Regions" asp-action="Index" class="text-sm text-indigo-600 hover:underline">&larr; Volver a regiones</a>
 </div>
 
-<h1 class="text-2xl font-bold text-slate-900 mb-6">Communes</h1>
+<h1 class="text-2xl font-bold text-slate-900 mb-6">Comunas</h1>
 
 @if (Model.Count == 0)
 {
-    <p class="text-slate-500">No communes available for this region.</p>
+    <p class="text-slate-500">No hay comunas disponibles para esta región.</p>
 }
 else
 {
@@ -20,10 +20,10 @@ else
         <table class="min-w-full divide-y divide-slate-200">
             <thead class="bg-slate-50">
                 <tr>
-                    <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Name</th>
-                    <th class="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">Surface</th>
-                    <th class="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">Population</th>
-                    <th class="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">Density</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Nombre</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">Superficie</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">Población</th>
+                    <th class="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase">Densidad</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -41,7 +41,7 @@ else
                                asp-route-regionId="@regionId"
                                asp-route-communeId="@commune.CommuneId"
                                class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">
-                                Edit
+                                Editar
                             </a>
                         </td>
                     </tr>

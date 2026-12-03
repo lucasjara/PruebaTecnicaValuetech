@@ -92,7 +92,7 @@ public sealed class RegionsController : Controller
 
         _logger.LogInformation("Commune {CommuneId} was updated in region {RegionId}.", model.CommuneId, model.RegionId);
 
-        TempData["Success"] = "Information updated successfully.";
+        TempData["Success"] = "Información actualizada correctamente.";
 
         return RedirectToAction(nameof(Communes), new { regionId = model.RegionId });
     }
