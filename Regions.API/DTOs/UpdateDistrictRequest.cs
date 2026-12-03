@@ -5,7 +5,7 @@ namespace Regions.API.DTOs;
 public sealed class UpdateDistrictRequest
 {
     [RangeAttribute(1, int.MaxValue)]
-    public int IdComuna { get; set; }
+    public int IdDistrict { get; set; }
 
     [RangeAttribute(0, double.MaxValue)]
     public decimal Superficie { get; set; }

@@ -43,7 +43,7 @@ public sealed class RegionsApiClient : IRegionsApiClient
     {
         var payload = new
         {
-            idComuna = request.DistrictId,
+            IdDistrict = request.DistrictId,
             superficie = request.Superficie,
             poblacion = request.Poblacion,
             densidad = request.Densidad

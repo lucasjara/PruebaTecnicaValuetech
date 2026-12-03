@@ -106,17 +106,17 @@ public sealed class RegionsController : ControllerBase
 
         var updated = await _DistrictRepository.UpdateAdditionalInformationAsync(
             regionId,
-            request.IdComuna,
+            request.IdDistrict,
             xml,
             cancellationToken);
 
         if (!updated)
         {
-            _logger.LogWarning("District {DistrictId} was not updated in region {RegionId}.", request.IdComuna, regionId);
+            _logger.LogWarning("District {DistrictId} was not updated in region {RegionId}.", request.IdDistrict, regionId);
             return NotFound();
         }
 
-        _logger.LogInformation("District {DistrictId} was updated in region {RegionId}.", request.IdComuna, regionId);
+        _logger.LogInformation("District {DistrictId} was updated in region {RegionId}.", request.IdDistrict, regionId);
 
         return Ok();
     }
