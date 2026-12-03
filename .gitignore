@@ -362,3 +362,5 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /TECHNICAL_ANALYSIS.md
+/PruebaTecnicaValuetech/Docs/TECHNICAL_IMPLEMENTATION.md
+/Regions.Data/Docs/TECHNICAL_IMPLEMENTATION.md
