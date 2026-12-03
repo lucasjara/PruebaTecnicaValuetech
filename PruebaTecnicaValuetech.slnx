@@ -2,7 +2,7 @@
   <Folder Name="/Docs/">
     <File Path="TECHNICAL_ANALYSIS.md" />
   </Folder>
-  <Project Path="PruebaTecnicaValuetech/Regions.Data.csproj" />
   <Project Path="Regions.API/Regions.API.csproj" />
+  <Project Path="Regions.Data/Regions.Data.csproj" />
   <Project Path="Regions.MVC/Regions.MVC.csproj" />
 </Solution>
