@@ -8,9 +8,11 @@ public sealed class CommuneViewModel
 
     public string Name { get; set; } = string.Empty;
 
-    public decimal? Superficie { get; set; }
+    public AdditionalInformationViewModel? AdditionalInformation { get; set; }
 
-    public int? Poblacion { get; set; }
+    public decimal? Superficie => AdditionalInformation?.Superficie;
 
-    public decimal? Densidad { get; set; }
+    public int? Poblacion => AdditionalInformation?.Poblacion;
+
+    public decimal? Densidad => AdditionalInformation?.Densidad;
 }
