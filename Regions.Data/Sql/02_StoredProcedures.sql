@@ -7,6 +7,7 @@ BEGIN
     FROM dbo.Region
     ORDER BY RegionId;
 END;
+GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_Region_GetById
     @RegionId INT
@@ -18,6 +19,7 @@ BEGIN
     FROM dbo.Region
     WHERE RegionId = @RegionId;
 END;
+GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_Commune_GetByRegionId
     @RegionId INT
@@ -30,6 +32,7 @@ BEGIN
     WHERE RegionId = @RegionId
     ORDER BY CommuneId;
 END;
+GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_Commune_GetById
     @RegionId  INT,
@@ -43,6 +46,7 @@ BEGIN
     WHERE CommuneId = @CommuneId
       AND RegionId  = @RegionId;
 END;
+GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_Commune_UpdateAdditionalInformation
     @RegionId              INT,
@@ -65,3 +69,4 @@ BEGIN
 
     SELECT @AffectedRows AS AffectedRows;
 END;
+GO
