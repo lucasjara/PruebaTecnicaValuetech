@@ -1,9 +1,11 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 using Regions.Data.Database;
 using Regions.Data.Exceptions;
 using Regions.Data.Interfaces;
 using Regions.Data.Models;
+using Regions.Data.Validation;
 
 namespace Regions.Data.Repositories;
 
@@ -14,14 +16,20 @@ public sealed class CommuneRepository : ICommuneRepository
     private const string UpdateProcedure = "usp_Commune_UpdateAdditionalInformation";
 
     private readonly SqlConnectionFactory _connectionFactory;
+    private readonly ILogger<CommuneRepository> _logger;
 
-    public CommuneRepository(SqlConnectionFactory connectionFactory)
+    public CommuneRepository(SqlConnectionFactory connectionFactory, ILogger<CommuneRepository> logger)
     {
         _connectionFactory = connectionFactory;
+        _logger = logger;
     }
 
     public async Task<IReadOnlyList<Commune>> GetByRegionIdAsync(int regionId)
     {
+        Guard.Positive(regionId, nameof(regionId));
+
+        _logger.LogInformation("Executing {Procedure} for region {RegionId}.", GetByRegionIdProcedure, regionId);
+
         try
         {
             var communes = new List<Commune>();
@@ -47,12 +55,18 @@ public sealed class CommuneRepository : ICommuneRepository
         }
         catch (SqlException ex)
         {
+            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId}.", GetByRegionIdProcedure, regionId);
             throw new DataAccessException(GetByRegionIdProcedure, ex);
         }
     }
 
     public async Task<Commune?> GetByIdAsync(int regionId, int communeId)
     {
+        Guard.Positive(regionId, nameof(regionId));
+        Guard.Positive(communeId, nameof(communeId));
+
+        _logger.LogInformation("Executing {Procedure} for region {RegionId} and commune {CommuneId}.", GetByIdProcedure, regionId, communeId);
+
         try
         {
             await using var connection = _connectionFactory.CreateConnection();
@@ -77,12 +91,20 @@ public sealed class CommuneRepository : ICommuneRepository
         }
         catch (SqlException ex)
         {
+            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId} and commune {CommuneId}.", GetByIdProcedure, regionId, communeId);
             throw new DataAccessException(GetByIdProcedure, ex);
         }
     }
 
     public async Task<bool> UpdateAdditionalInformationAsync(int regionId, int communeId, string additionalInformation)
     {
+        Guard.Positive(regionId, nameof(regionId));
+        Guard.Positive(communeId, nameof(communeId));
+        Guard.NotNullOrWhiteSpace(additionalInformation, nameof(additionalInformation));
+        Guard.ValidXml(additionalInformation, nameof(additionalInformation));
+
+        _logger.LogInformation("Executing {Procedure} for region {RegionId} and commune {CommuneId}.", UpdateProcedure, regionId, communeId);
+
         try
         {
             await using var connection = _connectionFactory.CreateConnection();
@@ -103,6 +125,7 @@ public sealed class CommuneRepository : ICommuneRepository
         }
         catch (SqlException ex)
         {
+            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId} and commune {CommuneId}.", UpdateProcedure, regionId, communeId);
             throw new DataAccessException(UpdateProcedure, ex);
         }
     }

@@ -1,9 +1,11 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 using Regions.Data.Database;
 using Regions.Data.Exceptions;
 using Regions.Data.Interfaces;
 using Regions.Data.Models;
+using Regions.Data.Validation;
 
 namespace Regions.Data.Repositories;
 
@@ -13,14 +15,18 @@ public sealed class RegionRepository : IRegionRepository
     private const string GetByIdProcedure = "usp_Region_GetById";
 
     private readonly SqlConnectionFactory _connectionFactory;
+    private readonly ILogger<RegionRepository> _logger;
 
-    public RegionRepository(SqlConnectionFactory connectionFactory)
+    public RegionRepository(SqlConnectionFactory connectionFactory, ILogger<RegionRepository> logger)
     {
         _connectionFactory = connectionFactory;
+        _logger = logger;
     }
 
     public async Task<IReadOnlyList<Region>> GetAllAsync()
     {
+        _logger.LogInformation("Executing {Procedure}.", GetAllProcedure);
+
         try
         {
             var regions = new List<Region>();
@@ -48,12 +54,17 @@ public sealed class RegionRepository : IRegionRepository
         }
         catch (SqlException ex)
         {
+            _logger.LogError(ex, "Database error executing {Procedure}.", GetAllProcedure);
             throw new DataAccessException(GetAllProcedure, ex);
         }
     }
 
     public async Task<Region?> GetByIdAsync(int regionId)
     {
+        Guard.Positive(regionId, nameof(regionId));
+
+        _logger.LogInformation("Executing {Procedure} for region {RegionId}.", GetByIdProcedure, regionId);
+
         try
         {
             await using var connection = _connectionFactory.CreateConnection();
@@ -81,6 +92,7 @@ public sealed class RegionRepository : IRegionRepository
         }
         catch (SqlException ex)
         {
+            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId}.", GetByIdProcedure, regionId);
             throw new DataAccessException(GetByIdProcedure, ex);
         }
     }
