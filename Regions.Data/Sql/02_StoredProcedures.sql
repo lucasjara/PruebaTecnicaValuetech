@@ -5,7 +5,7 @@ BEGIN
 
     SELECT RegionId, Name
     FROM dbo.Region
-    ORDER BY Name;
+    ORDER BY RegionId;
 END;
 GO
 
