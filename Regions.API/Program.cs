@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Regions.API.Middleware;
 using Regions.Data.Database;
@@ -8,9 +9,33 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.PropertyNamingPolicy = null);
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(entry => entry.Value?.Errors.Count > 0)
+            .ToDictionary(
+                entry => entry.Key,
+                entry => entry.Value!.Errors.Select(error => Translate(error.ErrorMessage)).ToArray());
+
+        var problem = new ValidationProblemDetails(errors)
+        {
+            Type = "https://httpstatuses.io/400",
+            Title = "Error de validación",
+            Detail = "Los datos enviados no son válidos.",
+            Status = StatusCodes.Status400BadRequest
+        };
+
+        return new BadRequestObjectResult(problem);
+    };
+});
 
 builder.Services.AddOptions<SqlOptions>()
     .Bind(builder.Configuration.GetSection(SqlOptions.SectionName))
@@ -41,3 +66,17 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static string Translate(string message)
+{
+    var match = System.Text.RegularExpressions.Regex.Match(
+        message,
+        "The field (\\w+) must be between (.+) and (.+)\\.");
+
+    if (match.Success)
+    {
+        return $"El campo {match.Groups[1].Value} debe estar entre {match.Groups[2].Value} y {match.Groups[3].Value}.";
+    }
+
+    return message;
+}
