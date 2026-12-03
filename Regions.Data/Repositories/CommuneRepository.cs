@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 using Regions.Data.Database;
+using Regions.Data.Exceptions;
 using Regions.Data.Interfaces;
 using Regions.Data.Models;
 
@@ -8,6 +9,10 @@ namespace Regions.Data.Repositories;
 
 public sealed class CommuneRepository : ICommuneRepository
 {
+    private const string GetByRegionIdProcedure = "usp_Commune_GetByRegionId";
+    private const string GetByIdProcedure = "usp_Commune_GetById";
+    private const string UpdateProcedure = "usp_Commune_UpdateAdditionalInformation";
+
     private readonly SqlConnectionFactory _connectionFactory;
 
     public CommuneRepository(SqlConnectionFactory connectionFactory)
@@ -17,68 +22,89 @@ public sealed class CommuneRepository : ICommuneRepository
 
     public async Task<IReadOnlyList<Commune>> GetByRegionIdAsync(int regionId)
     {
-        var communes = new List<Commune>();
-
-        await using var connection = _connectionFactory.CreateConnection();
-        await connection.OpenAsync();
-
-        await using var command = new SqlCommand("usp_Commune_GetByRegionId", connection)
+        try
         {
-            CommandType = CommandType.StoredProcedure
-        };
+            var communes = new List<Commune>();
 
-        command.Parameters.Add(new SqlParameter("@RegionId", regionId));
+            await using var connection = _connectionFactory.CreateConnection();
+            await connection.OpenAsync();
 
-        await using var reader = await command.ExecuteReaderAsync();
+            await using var command = new SqlCommand(GetByRegionIdProcedure, connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
 
-        while (await reader.ReadAsync())
-        {
-            communes.Add(MapCommune(reader));
+            command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                communes.Add(MapCommune(reader));
+            }
+
+            return communes;
         }
-
-        return communes;
+        catch (SqlException ex)
+        {
+            throw new DataAccessException(GetByRegionIdProcedure, ex);
+        }
     }
 
     public async Task<Commune?> GetByIdAsync(int regionId, int communeId)
     {
-        await using var connection = _connectionFactory.CreateConnection();
-        await connection.OpenAsync();
-
-        await using var command = new SqlCommand("usp_Commune_GetById", connection)
+        try
         {
-            CommandType = CommandType.StoredProcedure
-        };
+            await using var connection = _connectionFactory.CreateConnection();
+            await connection.OpenAsync();
 
-        command.Parameters.Add(new SqlParameter("@RegionId", regionId));
-        command.Parameters.Add(new SqlParameter("@CommuneId", communeId));
+            await using var command = new SqlCommand(GetByIdProcedure, connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
 
-        await using var reader = await command.ExecuteReaderAsync();
+            command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
+            command.Parameters.Add(new SqlParameter("@CommuneId", SqlDbType.Int) { Value = communeId });
 
-        if (await reader.ReadAsync())
-        {
-            return MapCommune(reader);
+            await using var reader = await command.ExecuteReaderAsync();
+
+            if (await reader.ReadAsync())
+            {
+                return MapCommune(reader);
+            }
+
+            return null;
         }
-
-        return null;
+        catch (SqlException ex)
+        {
+            throw new DataAccessException(GetByIdProcedure, ex);
+        }
     }
 
     public async Task<bool> UpdateAdditionalInformationAsync(int regionId, int communeId, string additionalInformation)
     {
-        await using var connection = _connectionFactory.CreateConnection();
-        await connection.OpenAsync();
-
-        await using var command = new SqlCommand("usp_Commune_UpdateAdditionalInformation", connection)
+        try
         {
-            CommandType = CommandType.StoredProcedure
-        };
+            await using var connection = _connectionFactory.CreateConnection();
+            await connection.OpenAsync();
 
-        command.Parameters.Add(new SqlParameter("@RegionId", regionId));
-        command.Parameters.Add(new SqlParameter("@CommuneId", communeId));
-        command.Parameters.Add(new SqlParameter("@AdditionalInformation", additionalInformation));
+            await using var command = new SqlCommand(UpdateProcedure, connection)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
 
-        var result = await command.ExecuteScalarAsync();
+            command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
+            command.Parameters.Add(new SqlParameter("@CommuneId", SqlDbType.Int) { Value = communeId });
+            command.Parameters.Add(new SqlParameter("@AdditionalInformation", SqlDbType.Xml) { Value = additionalInformation });
 
-        return result is not null && result is not DBNull && Convert.ToInt32(result) > 0;
+            var result = await command.ExecuteScalarAsync();
+
+            return result is not null && result is not DBNull && Convert.ToInt32(result) > 0;
+        }
+        catch (SqlException ex)
+        {
+            throw new DataAccessException(UpdateProcedure, ex);
+        }
     }
 
     private static Commune MapCommune(SqlDataReader reader)
