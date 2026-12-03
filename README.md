@@ -3,8 +3,6 @@
 Solución por capas para consultar y actualizar **regiones** y **comunas**, con acceso a datos
 100% mediante **procedimientos almacenados** y actualización con **MERGE** en SQL Server.
 
-> Estado actual: `Regions.Data` completo (modelos, interfaces, repositorios, fábrica de
-> conexiones). `Regions.API` con DI configurado. Endpoints y MVC pendientes de implementar.
 
 ## Arquitectura
 
@@ -60,7 +58,6 @@ También admite **variable de entorno** (tiene prioridad sobre `appsettings.json
 $env:ConnectionStrings__RegionsDatabase = "Server=.;Database=Regions;Trusted_Connection=True;TrustServerCertificate=True"
 ```
 
-> Para secretos reales en producción se recomienda un vault (Key Vault / Secrets Manager) o `dotnet user-secrets` en desarrollo.
 
 ## Procedimientos almacenados requeridos
 
@@ -120,5 +117,4 @@ dotnet run --project Regions.Mvc
 
 ## Referencias
 
-- `Regions.Data/Docs/TECHNICAL_IMPLEMENTATION.md` — plan incremental.
 - `TECHNICAL_ANALYSIS.md` — análisis y reglas regionales.
