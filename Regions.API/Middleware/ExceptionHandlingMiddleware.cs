@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Regions.Data.Exceptions;
 
 namespace Regions.API.Middleware;
@@ -22,7 +23,7 @@ public sealed class ExceptionHandlingMiddleware
         catch (ArgumentException ex)
         {
             _logger.LogWarning(ex, "Invalid request data.");
-            await WriteResponseAsync(context, StatusCodes.Status400BadRequest, "Bad Request", ex.Message);
+            await WriteProblemAsync(context, StatusCodes.Status400BadRequest, "Bad Request", ex.Message);
         }
         catch (DataAccessException ex)
         {
@@ -31,19 +32,26 @@ public sealed class ExceptionHandlingMiddleware
                 : StatusCodes.Status500InternalServerError;
 
             _logger.LogError(ex, "Database error while executing {StoredProcedure}.", ex.StoredProcedure);
-            await WriteResponseAsync(context, statusCode, "Database Error", "The request could not be completed.");
+            await WriteProblemAsync(context, statusCode, "Database Error", "The request could not be completed.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception while processing the request.");
-            await WriteResponseAsync(context, StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.");
+            await WriteProblemAsync(context, StatusCodes.Status500InternalServerError, "Internal Server Error", "An unexpected error occurred.");
         }
     }
 
-    private static async Task WriteResponseAsync(HttpContext context, int statusCode, string title, string detail)
+    private static async Task WriteProblemAsync(HttpContext context, int statusCode, string title, string detail)
     {
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = detail,
+            Type = $"https://httpstatuses.io/{statusCode}"
+        };
+
         context.Response.StatusCode = statusCode;
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsJsonAsync(new { title, detail });
+        await context.Response.WriteAsJsonAsync(problem);
     }
 }
