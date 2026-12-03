@@ -54,6 +54,14 @@ public sealed class RegionsController : ControllerBase
         [RangeAttribute(1, int.MaxValue)] int regionId,
         CancellationToken cancellationToken)
     {
+        var region = await _regionRepository.GetByIdAsync(regionId, cancellationToken);
+
+        if (region is null)
+        {
+            _logger.LogWarning("Region {RegionId} was not found.", regionId);
+            return NotFound();
+        }
+
         var communes = await _communeRepository.GetByRegionIdAsync(regionId, cancellationToken);
 
         return Ok(communes.Select(Map).ToList());
