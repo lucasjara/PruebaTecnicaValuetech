@@ -2,11 +2,11 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Regions.MVC.Models;
 
-public sealed class EditCommuneViewModel
+public sealed class EditDistrictViewModel
 {
     public int RegionId { get; set; }
 
-    public int CommuneId { get; set; }
+    public int DistrictId { get; set; }
 
     public string Name { get; set; } = string.Empty;
 

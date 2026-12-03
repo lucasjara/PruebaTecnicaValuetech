@@ -30,20 +30,20 @@ public sealed class IntegrationTests
     }
 
     [Fact]
-    public async Task GetCommuneById_ReturnsAdditionalInformation()
+    public async Task GetDistrictById_ReturnsAdditionalInformation()
     {
         if (ConnectionString is null)
         {
             return;
         }
 
-        var repository = new CommuneRepository(CreateFactory(), NullLogger<CommuneRepository>.Instance);
+        var repository = new DistrictRepository(CreateFactory(), NullLogger<DistrictRepository>.Instance);
 
-        var commune = await repository.GetByIdAsync(1, 15101);
+        var District = await repository.GetByIdAsync(1, 15101);
 
-        Assert.NotNull(commune);
-        Assert.Equal("Arica", commune!.Name);
-        Assert.Contains("<Superficie>", commune.AdditionalInformation);
+        Assert.NotNull(District);
+        Assert.Equal("Arica", District!.Name);
+        Assert.Contains("<Superficie>", District.AdditionalInformation);
     }
 
     [Fact]
@@ -54,15 +54,15 @@ public sealed class IntegrationTests
             return;
         }
 
-        var repository = new CommuneRepository(CreateFactory(), NullLogger<CommuneRepository>.Instance);
+        var repository = new DistrictRepository(CreateFactory(), NullLogger<DistrictRepository>.Instance);
         var xml = "<Info><Superficie>1.1</Superficie><Poblacion Densidad=\"2.2\">3</Poblacion></Info>";
 
         var updated = await repository.UpdateAdditionalInformationAsync(1, 15101, xml);
 
         Assert.True(updated);
 
-        var commune = await repository.GetByIdAsync(1, 15101);
+        var District = await repository.GetByIdAsync(1, 15101);
 
-        Assert.Equal(xml, commune!.AdditionalInformation);
+        Assert.Equal(xml, District!.AdditionalInformation);
     }
 }

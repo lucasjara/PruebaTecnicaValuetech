@@ -21,36 +21,36 @@ BEGIN
 END;
 GO
 
-CREATE OR ALTER PROCEDURE dbo.usp_Commune_GetByRegionId
+CREATE OR ALTER PROCEDURE dbo.usp_District_GetByRegionId
     @RegionId INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT CommuneId, RegionId, Name, AdditionalInformation
-    FROM dbo.Commune
+    SELECT DistrictId, RegionId, Name, AdditionalInformation
+    FROM dbo.District
     WHERE RegionId = @RegionId
-    ORDER BY CommuneId;
+    ORDER BY DistrictId;
 END;
 GO
 
-CREATE OR ALTER PROCEDURE dbo.usp_Commune_GetById
+CREATE OR ALTER PROCEDURE dbo.usp_District_GetById
     @RegionId  INT,
-    @CommuneId INT
+    @DistrictId INT
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT CommuneId, RegionId, Name, AdditionalInformation
-    FROM dbo.Commune
-    WHERE CommuneId = @CommuneId
+    SELECT DistrictId, RegionId, Name, AdditionalInformation
+    FROM dbo.District
+    WHERE DistrictId = @DistrictId
       AND RegionId  = @RegionId;
 END;
 GO
 
-CREATE OR ALTER PROCEDURE dbo.usp_Commune_UpdateAdditionalInformation
+CREATE OR ALTER PROCEDURE dbo.usp_District_UpdateAdditionalInformation
     @RegionId              INT,
-    @CommuneId             INT,
+    @DistrictId             INT,
     @AdditionalInformation XML
 AS
 BEGIN
@@ -58,9 +58,9 @@ BEGIN
 
     DECLARE @AffectedRows INT = 0;
 
-    MERGE dbo.Commune AS target
-    USING (SELECT @CommuneId AS CommuneId, @RegionId AS RegionId) AS source
-        ON target.CommuneId = source.CommuneId
+    MERGE dbo.District AS target
+    USING (SELECT @DistrictId AS DistrictId, @RegionId AS RegionId) AS source
+        ON target.DistrictId = source.DistrictId
        AND target.RegionId  = source.RegionId
     WHEN MATCHED THEN
         UPDATE SET AdditionalInformation = @AdditionalInformation;

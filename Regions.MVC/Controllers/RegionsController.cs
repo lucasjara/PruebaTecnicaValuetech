@@ -26,52 +26,52 @@ public sealed class RegionsController : Controller
     }
 
     [HttpGet("{regionId:int}")]
-    public async Task<IActionResult> Communes(int regionId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Districts(int regionId, CancellationToken cancellationToken)
     {
-        var communes = await _apiClient.GetCommunesAsync(regionId, cancellationToken);
+        var Districts = await _apiClient.GetDistrictsAsync(regionId, cancellationToken);
 
         ViewData["RegionId"] = regionId;
 
-        return View(communes);
+        return View(Districts);
     }
 
-    [HttpGet("{regionId:int}/communes/{communeId:int}")]
-    public async Task<IActionResult> Edit(int regionId, int communeId, CancellationToken cancellationToken)
+    [HttpGet("{regionId:int}/Districts/{DistrictId:int}")]
+    public async Task<IActionResult> Edit(int regionId, int DistrictId, CancellationToken cancellationToken)
     {
-        var commune = await _apiClient.GetCommuneAsync(regionId, communeId, cancellationToken);
+        var District = await _apiClient.GetDistrictAsync(regionId, DistrictId, cancellationToken);
 
-        if (commune is null)
+        if (District is null)
         {
-            _logger.LogWarning("Commune {CommuneId} was not found in region {RegionId}.", communeId, regionId);
+            _logger.LogWarning("District {DistrictId} was not found in region {RegionId}.", DistrictId, regionId);
             return NotFound();
         }
 
-        var model = new EditCommuneViewModel
+        var model = new EditDistrictViewModel
         {
             RegionId = regionId,
-            CommuneId = communeId,
-            Name = commune.Name,
-            Superficie = commune.Superficie ?? 0,
-            Poblacion = commune.Poblacion ?? 0,
-            Densidad = commune.Densidad ?? 0
+            DistrictId = DistrictId,
+            Name = District.Name,
+            Superficie = District.Superficie ?? 0,
+            Poblacion = District.Poblacion ?? 0,
+            Densidad = District.Densidad ?? 0
         };
 
         return View(model);
     }
 
-    [HttpPost("{regionId:int}/communes/{communeId:int}")]
+    [HttpPost("{regionId:int}/Districts/{DistrictId:int}")]
     public async Task<IActionResult> Edit(
         [FromForm] int regionId,
-        [FromForm] int communeId,
+        [FromForm] int DistrictId,
         [FromForm] string? superficie,
         [FromForm] int poblacion,
         [FromForm] string? densidad,
         CancellationToken cancellationToken)
     {
-        var model = new EditCommuneViewModel
+        var model = new EditDistrictViewModel
         {
             RegionId = regionId,
-            CommuneId = communeId,
+            DistrictId = DistrictId,
             Superficie = ParseDecimal(superficie),
             Poblacion = poblacion,
             Densidad = ParseDecimal(densidad)
@@ -82,19 +82,19 @@ public sealed class RegionsController : Controller
             return View(model);
         }
 
-        var updated = await _apiClient.UpdateCommuneAsync(model.RegionId, model, cancellationToken);
+        var updated = await _apiClient.UpdateDistrictAsync(model.RegionId, model, cancellationToken);
 
         if (!updated)
         {
-            _logger.LogWarning("Commune {CommuneId} was not updated in region {RegionId}.", model.CommuneId, model.RegionId);
+            _logger.LogWarning("District {DistrictId} was not updated in region {RegionId}.", model.DistrictId, model.RegionId);
             return NotFound();
         }
 
-        _logger.LogInformation("Commune {CommuneId} was updated in region {RegionId}.", model.CommuneId, model.RegionId);
+        _logger.LogInformation("District {DistrictId} was updated in region {RegionId}.", model.DistrictId, model.RegionId);
 
         TempData["Success"] = "Información actualizada correctamente.";
 
-        return RedirectToAction(nameof(Communes), new { regionId = model.RegionId });
+        return RedirectToAction(nameof(Districts), new { regionId = model.RegionId });
     }
 
     private static decimal ParseDecimal(string? value)

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Regions.API.DTOs;
 using Regions.API.Validators;
@@ -12,16 +12,16 @@ namespace Regions.API.Controllers;
 public sealed class RegionsController : ControllerBase
 {
     private readonly IRegionRepository _regionRepository;
-    private readonly ICommuneRepository _communeRepository;
+    private readonly IDistrictRepository _DistrictRepository;
     private readonly ILogger<RegionsController> _logger;
 
     public RegionsController(
         IRegionRepository regionRepository,
-        ICommuneRepository communeRepository,
+        IDistrictRepository DistrictRepository,
         ILogger<RegionsController> logger)
     {
         _regionRepository = regionRepository;
-        _communeRepository = communeRepository;
+        _DistrictRepository = DistrictRepository;
         _logger = logger;
     }
 
@@ -49,8 +49,8 @@ public sealed class RegionsController : ControllerBase
         return Ok(Map(region));
     }
 
-    [HttpGet("{regionId:int}/communes")]
-    public async Task<ActionResult<IReadOnlyList<CommuneDto>>> GetCommunes(
+    [HttpGet("{regionId:int}/Districts")]
+    public async Task<ActionResult<IReadOnlyList<DistrictDto>>> GetDistricts(
         [RangeAttribute(1, int.MaxValue)] int regionId,
         CancellationToken cancellationToken)
     {
@@ -62,32 +62,32 @@ public sealed class RegionsController : ControllerBase
             return NotFound();
         }
 
-        var communes = await _communeRepository.GetByRegionIdAsync(regionId, cancellationToken);
+        var Districts = await _DistrictRepository.GetByRegionIdAsync(regionId, cancellationToken);
 
-        return Ok(communes.Select(Map).ToList());
+        return Ok(Districts.Select(Map).ToList());
     }
 
-    [HttpGet("{regionId:int}/communes/{communeId:int}")]
-    public async Task<ActionResult<CommuneDto>> GetCommune(
+    [HttpGet("{regionId:int}/Districts/{DistrictId:int}")]
+    public async Task<ActionResult<DistrictDto>> GetDistrict(
         [RangeAttribute(1, int.MaxValue)] int regionId,
-        [RangeAttribute(1, int.MaxValue)] int communeId,
+        [RangeAttribute(1, int.MaxValue)] int DistrictId,
         CancellationToken cancellationToken)
     {
-        var commune = await _communeRepository.GetByIdAsync(regionId, communeId, cancellationToken);
+        var District = await _DistrictRepository.GetByIdAsync(regionId, DistrictId, cancellationToken);
 
-        if (commune is null)
+        if (District is null)
         {
-            _logger.LogWarning("Commune {CommuneId} was not found in region {RegionId}.", communeId, regionId);
+            _logger.LogWarning("District {DistrictId} was not found in region {RegionId}.", DistrictId, regionId);
             return NotFound();
         }
 
-        return Ok(Map(commune));
+        return Ok(Map(District));
     }
 
-    [HttpPost("{regionId:int}/communes")]
-    public async Task<ActionResult> UpdateCommune(
+    [HttpPost("{regionId:int}/Districts")]
+    public async Task<ActionResult> UpdateDistrict(
         [RangeAttribute(1, int.MaxValue)] int regionId,
-        [FromBody] UpdateCommuneRequest request,
+        [FromBody] UpdateDistrictRequest request,
         CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
@@ -104,7 +104,7 @@ public sealed class RegionsController : ControllerBase
 
         var xml = XmlAdditionalInformation.ToXml(information);
 
-        var updated = await _communeRepository.UpdateAdditionalInformationAsync(
+        var updated = await _DistrictRepository.UpdateAdditionalInformationAsync(
             regionId,
             request.IdComuna,
             xml,
@@ -112,11 +112,11 @@ public sealed class RegionsController : ControllerBase
 
         if (!updated)
         {
-            _logger.LogWarning("Commune {CommuneId} was not updated in region {RegionId}.", request.IdComuna, regionId);
+            _logger.LogWarning("District {DistrictId} was not updated in region {RegionId}.", request.IdComuna, regionId);
             return NotFound();
         }
 
-        _logger.LogInformation("Commune {CommuneId} was updated in region {RegionId}.", request.IdComuna, regionId);
+        _logger.LogInformation("District {DistrictId} was updated in region {RegionId}.", request.IdComuna, regionId);
 
         return Ok();
     }
@@ -130,14 +130,14 @@ public sealed class RegionsController : ControllerBase
         };
     }
 
-    private static CommuneDto Map(Commune commune)
+    private static DistrictDto Map(District District)
     {
-        return new CommuneDto
+        return new DistrictDto
         {
-            CommuneId = commune.CommuneId,
-            RegionId = commune.RegionId,
-            Name = commune.Name,
-            AdditionalInformation = XmlAdditionalInformation.FromXml(commune.AdditionalInformation)
+            DistrictId = District.DistrictId,
+            RegionId = District.RegionId,
+            Name = District.Name,
+            AdditionalInformation = XmlAdditionalInformation.FromXml(District.AdditionalInformation)
         };
     }
 }

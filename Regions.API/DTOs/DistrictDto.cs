@@ -1,8 +1,8 @@
 namespace Regions.API.DTOs;
 
-public sealed class CommuneDto
+public sealed class DistrictDto
 {
-    public int CommuneId { get; set; }
+    public int DistrictId { get; set; }
 
     public int RegionId { get; set; }
 

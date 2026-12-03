@@ -1,8 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace Regions.API.DTOs;
 
-public sealed class UpdateCommuneRequest
+public sealed class UpdateDistrictRequest
 {
     [RangeAttribute(1, int.MaxValue)]
     public int IdComuna { get; set; }

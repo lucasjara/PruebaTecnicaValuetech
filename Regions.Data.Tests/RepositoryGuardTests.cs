@@ -14,11 +14,11 @@ public sealed class RepositoryGuardTests
             NullLogger<RegionRepository>.Instance);
     }
 
-    private static CommuneRepository CreateCommuneRepository()
+    private static DistrictRepository CreateDistrictRepository()
     {
-        return new CommuneRepository(
+        return new DistrictRepository(
             new SqlConnectionFactory("Server=.;Database=Regions;Trusted_Connection=True;Connect Timeout=1"),
-            NullLogger<CommuneRepository>.Instance);
+            NullLogger<DistrictRepository>.Instance);
     }
 
     [Fact]
@@ -30,26 +30,26 @@ public sealed class RepositoryGuardTests
     }
 
     [Fact]
-    public async Task CommuneRepository_GetByRegionId_Throws_ForInvalidId()
+    public async Task DistrictRepository_GetByRegionId_Throws_ForInvalidId()
     {
-        var repository = CreateCommuneRepository();
+        var repository = CreateDistrictRepository();
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repository.GetByRegionIdAsync(0));
     }
 
     [Fact]
-    public async Task CommuneRepository_Update_Throws_ForEmptyInformation()
+    public async Task DistrictRepository_Update_Throws_ForEmptyInformation()
     {
-        var repository = CreateCommuneRepository();
+        var repository = CreateDistrictRepository();
 
         await Assert.ThrowsAsync<ArgumentException>(
             () => repository.UpdateAdditionalInformationAsync(1, 1, string.Empty));
     }
 
     [Fact]
-    public async Task CommuneRepository_Update_Throws_ForMalformedXml()
+    public async Task DistrictRepository_Update_Throws_ForMalformedXml()
     {
-        var repository = CreateCommuneRepository();
+        var repository = CreateDistrictRepository();
 
         await Assert.ThrowsAsync<ArgumentException>(
             () => repository.UpdateAdditionalInformationAsync(1, 1, "<Info><Superficie>"));

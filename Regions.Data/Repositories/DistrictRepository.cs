@@ -9,22 +9,22 @@ using Regions.Data.Validation;
 
 namespace Regions.Data.Repositories;
 
-public sealed class CommuneRepository : ICommuneRepository
+public sealed class DistrictRepository : IDistrictRepository
 {
-    private const string GetByRegionIdProcedure = "usp_Commune_GetByRegionId";
-    private const string GetByIdProcedure = "usp_Commune_GetById";
-    private const string UpdateProcedure = "usp_Commune_UpdateAdditionalInformation";
+    private const string GetByRegionIdProcedure = "usp_District_GetByRegionId";
+    private const string GetByIdProcedure = "usp_District_GetById";
+    private const string UpdateProcedure = "usp_District_UpdateAdditionalInformation";
 
     private readonly SqlConnectionFactory _connectionFactory;
-    private readonly ILogger<CommuneRepository> _logger;
+    private readonly ILogger<DistrictRepository> _logger;
 
-    public CommuneRepository(SqlConnectionFactory connectionFactory, ILogger<CommuneRepository> logger)
+    public DistrictRepository(SqlConnectionFactory connectionFactory, ILogger<DistrictRepository> logger)
     {
         _connectionFactory = connectionFactory;
         _logger = logger;
     }
 
-    public async Task<IReadOnlyList<Commune>> GetByRegionIdAsync(int regionId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<District>> GetByRegionIdAsync(int regionId, CancellationToken cancellationToken = default)
     {
         Guard.Positive(regionId, nameof(regionId));
 
@@ -32,7 +32,7 @@ public sealed class CommuneRepository : ICommuneRepository
 
         try
         {
-            var communes = new List<Commune>();
+            var Districts = new List<District>();
 
             await using var connection = _connectionFactory.CreateConnection();
             await connection.OpenAsync(cancellationToken);
@@ -46,17 +46,17 @@ public sealed class CommuneRepository : ICommuneRepository
 
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
-            var communeIdOrdinal = reader.GetOrdinal("CommuneId");
+            var DistrictIdOrdinal = reader.GetOrdinal("DistrictId");
             var regionIdOrdinal = reader.GetOrdinal("RegionId");
             var nameOrdinal = reader.GetOrdinal("Name");
             var additionalInformationOrdinal = reader.GetOrdinal("AdditionalInformation");
 
             while (await reader.ReadAsync(cancellationToken))
             {
-                communes.Add(MapCommune(reader, communeIdOrdinal, regionIdOrdinal, nameOrdinal, additionalInformationOrdinal));
+                Districts.Add(MapDistrict(reader, DistrictIdOrdinal, regionIdOrdinal, nameOrdinal, additionalInformationOrdinal));
             }
 
-            return communes;
+            return Districts;
         }
         catch (SqlException ex)
         {
@@ -65,12 +65,12 @@ public sealed class CommuneRepository : ICommuneRepository
         }
     }
 
-    public async Task<Commune?> GetByIdAsync(int regionId, int communeId, CancellationToken cancellationToken = default)
+    public async Task<District?> GetByIdAsync(int regionId, int DistrictId, CancellationToken cancellationToken = default)
     {
         Guard.Positive(regionId, nameof(regionId));
-        Guard.Positive(communeId, nameof(communeId));
+        Guard.Positive(DistrictId, nameof(DistrictId));
 
-        _logger.LogInformation("Executing {Procedure} for region {RegionId} and commune {CommuneId}.", GetByIdProcedure, regionId, communeId);
+        _logger.LogInformation("Executing {Procedure} for region {RegionId} and District {DistrictId}.", GetByIdProcedure, regionId, DistrictId);
 
         try
         {
@@ -83,37 +83,37 @@ public sealed class CommuneRepository : ICommuneRepository
             };
 
             command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
-            command.Parameters.Add(new SqlParameter("@CommuneId", SqlDbType.Int) { Value = communeId });
+            command.Parameters.Add(new SqlParameter("@DistrictId", SqlDbType.Int) { Value = DistrictId });
 
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
             if (await reader.ReadAsync(cancellationToken))
             {
-                var communeIdOrdinal = reader.GetOrdinal("CommuneId");
+                var DistrictIdOrdinal = reader.GetOrdinal("DistrictId");
                 var regionIdOrdinal = reader.GetOrdinal("RegionId");
                 var nameOrdinal = reader.GetOrdinal("Name");
                 var additionalInformationOrdinal = reader.GetOrdinal("AdditionalInformation");
 
-                return MapCommune(reader, communeIdOrdinal, regionIdOrdinal, nameOrdinal, additionalInformationOrdinal);
+                return MapDistrict(reader, DistrictIdOrdinal, regionIdOrdinal, nameOrdinal, additionalInformationOrdinal);
             }
 
             return null;
         }
         catch (SqlException ex)
         {
-            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId} and commune {CommuneId}.", GetByIdProcedure, regionId, communeId);
+            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId} and District {DistrictId}.", GetByIdProcedure, regionId, DistrictId);
             throw new DataAccessException(GetByIdProcedure, ex);
         }
     }
 
-    public async Task<bool> UpdateAdditionalInformationAsync(int regionId, int communeId, string additionalInformation, CancellationToken cancellationToken = default)
+    public async Task<bool> UpdateAdditionalInformationAsync(int regionId, int DistrictId, string additionalInformation, CancellationToken cancellationToken = default)
     {
         Guard.Positive(regionId, nameof(regionId));
-        Guard.Positive(communeId, nameof(communeId));
+        Guard.Positive(DistrictId, nameof(DistrictId));
         Guard.NotNullOrWhiteSpace(additionalInformation, nameof(additionalInformation));
         Guard.ValidXml(additionalInformation, nameof(additionalInformation));
 
-        _logger.LogInformation("Executing {Procedure} for region {RegionId} and commune {CommuneId}.", UpdateProcedure, regionId, communeId);
+        _logger.LogInformation("Executing {Procedure} for region {RegionId} and District {DistrictId}.", UpdateProcedure, regionId, DistrictId);
 
         try
         {
@@ -126,7 +126,7 @@ public sealed class CommuneRepository : ICommuneRepository
             };
 
             command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
-            command.Parameters.Add(new SqlParameter("@CommuneId", SqlDbType.Int) { Value = communeId });
+            command.Parameters.Add(new SqlParameter("@DistrictId", SqlDbType.Int) { Value = DistrictId });
             command.Parameters.Add(new SqlParameter("@AdditionalInformation", SqlDbType.Xml) { Value = additionalInformation });
 
             var result = await command.ExecuteScalarAsync(cancellationToken);
@@ -135,21 +135,21 @@ public sealed class CommuneRepository : ICommuneRepository
         }
         catch (SqlException ex)
         {
-            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId} and commune {CommuneId}.", UpdateProcedure, regionId, communeId);
+            _logger.LogError(ex, "Database error executing {Procedure} for region {RegionId} and District {DistrictId}.", UpdateProcedure, regionId, DistrictId);
             throw new DataAccessException(UpdateProcedure, ex);
         }
     }
 
-    private static Commune MapCommune(
+    private static District MapDistrict(
         SqlDataReader reader,
-        int communeIdOrdinal,
+        int DistrictIdOrdinal,
         int regionIdOrdinal,
         int nameOrdinal,
         int additionalInformationOrdinal)
     {
-        return new Commune
+        return new District
         {
-            CommuneId = reader.GetInt32(communeIdOrdinal),
+            DistrictId = reader.GetInt32(DistrictIdOrdinal),
             RegionId = reader.GetInt32(regionIdOrdinal),
             Name = reader.IsDBNull(nameOrdinal) ? string.Empty : reader.GetString(nameOrdinal),
             AdditionalInformation = reader.IsDBNull(additionalInformationOrdinal) ? null : reader.GetString(additionalInformationOrdinal)

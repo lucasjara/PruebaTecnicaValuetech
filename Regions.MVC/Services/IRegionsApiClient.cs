@@ -7,9 +7,9 @@ public interface IRegionsApiClient
 {
     Task<IReadOnlyList<RegionViewModel>> GetRegionsAsync(CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<CommuneViewModel>> GetCommunesAsync(int regionId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DistrictViewModel>> GetDistrictsAsync(int regionId, CancellationToken cancellationToken = default);
 
-    Task<CommuneViewModel?> GetCommuneAsync(int regionId, int communeId, CancellationToken cancellationToken = default);
+    Task<DistrictViewModel?> GetDistrictAsync(int regionId, int DistrictId, CancellationToken cancellationToken = default);
 
-    Task<bool> UpdateCommuneAsync(int regionId, EditCommuneViewModel request, CancellationToken cancellationToken = default);
+    Task<bool> UpdateDistrictAsync(int regionId, EditDistrictViewModel request, CancellationToken cancellationToken = default);
 }

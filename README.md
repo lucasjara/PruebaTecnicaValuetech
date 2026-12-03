@@ -32,9 +32,9 @@ Regions.Mvc  ──HTTP/JSON──▶  Regions.Api  ──▶  Regions.Data  ─
 Regions.Data/
 ├── Database/SqlConnectionFactory.cs, SqlOptions.cs
 ├── Exceptions/DataAccessException.cs
-├── Interfaces/IRegionRepository.cs, ICommuneRepository.cs
-├── Models/Region.cs, Commune.cs
-├── Repositories/RegionRepository.cs, CommuneRepository.cs
+├── Interfaces/IRegionRepository.cs, IDistrictRepository.cs
+├── Models/Region.cs, District.cs
+├── Repositories/RegionRepository.cs, DistrictRepository.cs
 ├── Validation/Guard.cs
 └── Docs/TECHNICAL_IMPLEMENTATION.md
 
@@ -68,9 +68,9 @@ $env:ConnectionStrings__RegionsDatabase = "Server=.;Database=Regions;Trusted_Con
 |---|---|
 | `usp_Region_GetAll` | Todas las regiones |
 | `usp_Region_GetById` | Región por `@RegionId` |
-| `usp_Commune_GetByRegionId` | Comunas de una región |
-| `usp_Commune_GetById` | Comuna por `@RegionId` + `@CommuneId` |
-| `usp_Commune_UpdateAdditionalInformation` | Actualiza XML con `MERGE` (devuelve filas afectadas) |
+| `usp_District_GetByRegionId` | Comunas de una región |
+| `usp_District_GetById` | Comuna por `@RegionId` + `@DistrictId` |
+| `usp_District_UpdateAdditionalInformation` | Actualiza XML con `MERGE` (devuelve filas afectadas) |
 
 Estructura XML de `InformacionAdicional`:
 
@@ -87,9 +87,9 @@ Estructura XML de `InformacionAdicional`:
 |---|---|---|
 | GET | `/api/regions` | Listado de regiones |
 | GET | `/api/regions/{regionId}` | Región |
-| GET | `/api/regions/{regionId}/communes` | Comunas de la región |
-| GET | `/api/regions/{regionId}/communes/{communeId}` | Comuna |
-| POST | `/api/regions/{regionId}/communes` | Actualiza información adicional |
+| GET | `/api/regions/{regionId}/Districts` | Comunas de la región |
+| GET | `/api/regions/{regionId}/Districts/{DistrictId}` | Comuna |
+| POST | `/api/regions/{regionId}/Districts` | Actualiza información adicional |
 
 ## Puesta en marcha
 

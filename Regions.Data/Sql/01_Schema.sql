@@ -7,16 +7,16 @@ BEGIN
     );
 END;
 
-IF OBJECT_ID(N'dbo.Commune', N'U') IS NULL
+IF OBJECT_ID(N'dbo.District', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.Commune
+    CREATE TABLE dbo.District
     (
-        CommuneId               INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Commune PRIMARY KEY,
+        DistrictId               INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_District PRIMARY KEY,
         RegionId                INT NOT NULL,
         Name                    NVARCHAR(128) NOT NULL,
         AdditionalInformation   XML NULL,
-        CONSTRAINT FK_Commune_Region FOREIGN KEY (RegionId) REFERENCES dbo.Region (RegionId)
+        CONSTRAINT FK_District_Region FOREIGN KEY (RegionId) REFERENCES dbo.Region (RegionId)
     );
 
-    CREATE INDEX IX_Commune_RegionId ON dbo.Commune (RegionId);
+    CREATE INDEX IX_District_RegionId ON dbo.District (RegionId);
 END;

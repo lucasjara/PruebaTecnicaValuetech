@@ -1,4 +1,4 @@
-@model IReadOnlyList<CommuneViewModel>
+@model IReadOnlyList<DistrictViewModel>
 @{
     ViewData["Title"] = "Comunas";
     var regionId = (int)ViewData["RegionId"]!;
@@ -28,18 +28,18 @@ else
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @foreach (var commune in Model)
+                @foreach (var District in Model)
                 {
                     <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3 font-medium text-slate-900">@commune.Name</td>
-                        <td class="px-4 py-3 text-right text-slate-600">@commune.Superficie?.ToString("N1")</td>
-                        <td class="px-4 py-3 text-right text-slate-600">@commune.Poblacion?.ToString("N0")</td>
-                        <td class="px-4 py-3 text-right text-slate-600">@commune.Densidad?.ToString("N1")</td>
+                        <td class="px-4 py-3 font-medium text-slate-900">@District.Name</td>
+                        <td class="px-4 py-3 text-right text-slate-600">@District.Superficie?.ToString("N1")</td>
+                        <td class="px-4 py-3 text-right text-slate-600">@District.Poblacion?.ToString("N0")</td>
+                        <td class="px-4 py-3 text-right text-slate-600">@District.Densidad?.ToString("N1")</td>
                         <td class="px-4 py-3 text-right">
                             <a asp-controller="Regions"
                                asp-action="Edit"
                                asp-route-regionId="@regionId"
-                               asp-route-communeId="@commune.CommuneId"
+                               asp-route-DistrictId="@District.DistrictId"
                                class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">
                                 Editar
                             </a>

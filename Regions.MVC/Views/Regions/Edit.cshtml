@@ -1,11 +1,11 @@
-@model EditCommuneViewModel
+@model EditDistrictViewModel
 @{
     ViewData["Title"] = "Editar Comuna";
 }
 
 <div class="mb-6">
     <a asp-controller="Regions"
-       asp-action="Communes"
+       asp-action="Districts"
        asp-route-regionId="@Model.RegionId"
        class="text-sm text-indigo-600 hover:underline">&larr; Volver a comunas</a>
 </div>
@@ -16,11 +16,11 @@
 <form asp-controller="Regions"
       asp-action="Edit"
       asp-route-regionId="@Model.RegionId"
-      asp-route-communeId="@Model.CommuneId"
+      asp-route-DistrictId="@Model.DistrictId"
       method="post"
       class="max-w-lg bg-white rounded-xl shadow-sm border border-slate-100 p-6 space-y-5">
     <input type="hidden" asp-for="RegionId" />
-    <input type="hidden" asp-for="CommuneId" />
+    <input type="hidden" asp-for="DistrictId" />
     <input type="hidden" asp-for="Name" />
 
     <div asp-validation-summary="ModelOnly" class="text-sm text-red-600"></div>
@@ -48,7 +48,7 @@
             Guardar
         </button>
         <a asp-controller="Regions"
-           asp-action="Communes"
+           asp-action="Districts"
            asp-route-regionId="@Model.RegionId"
            class="text-sm text-slate-500 hover:text-slate-700">Cancelar</a>
     </div>

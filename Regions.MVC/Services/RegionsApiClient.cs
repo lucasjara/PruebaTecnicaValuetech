@@ -19,15 +19,15 @@ public sealed class RegionsApiClient : IRegionsApiClient
             ?? Array.Empty<RegionViewModel>();
     }
 
-    public async Task<IReadOnlyList<CommuneViewModel>> GetCommunesAsync(int regionId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<DistrictViewModel>> GetDistrictsAsync(int regionId, CancellationToken cancellationToken = default)
     {
-        return await _httpClient.GetFromJsonAsync<IReadOnlyList<CommuneViewModel>>($"api/regions/{regionId}/communes", cancellationToken)
-            ?? Array.Empty<CommuneViewModel>();
+        return await _httpClient.GetFromJsonAsync<IReadOnlyList<DistrictViewModel>>($"api/regions/{regionId}/Districts", cancellationToken)
+            ?? Array.Empty<DistrictViewModel>();
     }
 
-    public async Task<CommuneViewModel?> GetCommuneAsync(int regionId, int communeId, CancellationToken cancellationToken = default)
+    public async Task<DistrictViewModel?> GetDistrictAsync(int regionId, int DistrictId, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetAsync($"api/regions/{regionId}/communes/{communeId}", cancellationToken);
+        var response = await _httpClient.GetAsync($"api/regions/{regionId}/Districts/{DistrictId}", cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
@@ -36,20 +36,20 @@ public sealed class RegionsApiClient : IRegionsApiClient
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<CommuneViewModel>(cancellationToken);
+        return await response.Content.ReadFromJsonAsync<DistrictViewModel>(cancellationToken);
     }
 
-    public async Task<bool> UpdateCommuneAsync(int regionId, EditCommuneViewModel request, CancellationToken cancellationToken = default)
+    public async Task<bool> UpdateDistrictAsync(int regionId, EditDistrictViewModel request, CancellationToken cancellationToken = default)
     {
         var payload = new
         {
-            idComuna = request.CommuneId,
+            idComuna = request.DistrictId,
             superficie = request.Superficie,
             poblacion = request.Poblacion,
             densidad = request.Densidad
         };
 
-        var response = await _httpClient.PostAsJsonAsync($"api/regions/{regionId}/communes", payload, cancellationToken);
+        var response = await _httpClient.PostAsJsonAsync($"api/regions/{regionId}/Districts", payload, cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
         {

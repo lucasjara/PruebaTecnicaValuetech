@@ -46,7 +46,7 @@ builder.Services.AddScoped(sp => new SqlConnectionFactory(
     sp.GetRequiredService<IOptions<SqlOptions>>().Value.RegionsDatabase));
 
 builder.Services.AddScoped<IRegionRepository, RegionRepository>();
-builder.Services.AddScoped<ICommuneRepository, CommuneRepository>();
+builder.Services.AddScoped<IDistrictRepository, DistrictRepository>();
 
 var app = builder.Build();
 

@@ -24,10 +24,10 @@ BEGIN
     SET IDENTITY_INSERT dbo.Region OFF;
 END;
 
-IF NOT EXISTS (SELECT 1 FROM dbo.Commune)
+IF NOT EXISTS (SELECT 1 FROM dbo.District)
 BEGIN
-    SET IDENTITY_INSERT dbo.Commune ON;
-    INSERT INTO dbo.Commune (CommuneId, RegionId, Name, AdditionalInformation) VALUES
+    SET IDENTITY_INSERT dbo.District ON;
+    INSERT INTO dbo.District (DistrictId, RegionId, Name, AdditionalInformation) VALUES
         (15101, 1, N'Arica', N'<Info><Superficie>4799.4</Superficie><Poblacion Densidad="51.6">241653</Poblacion></Info>'),
         (15102, 1, N'Camarones', N'<Info><Superficie>3.927</Superficie><Poblacion Densidad="0.31">861</Poblacion></Info>'),
         (15201, 1, N'Putre', N'<Info><Superficie>5902.5</Superficie><Poblacion Densidad="0.43">1547</Poblacion></Info>'),
@@ -375,5 +375,5 @@ BEGIN
         (13604, 7, N'Padre Hurtado', N'<Info><Superficie>80.8</Superficie><Poblacion Densidad="915.9">81243</Poblacion></Info>'),
         (13605, 7, N'Peñaflor', N'<Info><Superficie>69</Superficie><Poblacion Densidad="1464.6">94402</Poblacion></Info>')
 ;
-    SET IDENTITY_INSERT dbo.Commune OFF;
+    SET IDENTITY_INSERT dbo.District OFF;
 END;
