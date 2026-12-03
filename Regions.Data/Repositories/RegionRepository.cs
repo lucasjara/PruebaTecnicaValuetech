@@ -23,7 +23,7 @@ public sealed class RegionRepository : IRegionRepository
         _logger = logger;
     }
 
-    public async Task<IReadOnlyList<Region>> GetAllAsync()
+    public async Task<IReadOnlyList<Region>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Executing {Procedure}.", GetAllProcedure);
 
@@ -32,21 +32,24 @@ public sealed class RegionRepository : IRegionRepository
             var regions = new List<Region>();
 
             await using var connection = _connectionFactory.CreateConnection();
-            await connection.OpenAsync();
+            await connection.OpenAsync(cancellationToken);
 
             await using var command = new SqlCommand(GetAllProcedure, connection)
             {
                 CommandType = CommandType.StoredProcedure
             };
 
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
-            while (await reader.ReadAsync())
+            var regionIdOrdinal = reader.GetOrdinal("RegionId");
+            var nameOrdinal = reader.GetOrdinal("Name");
+
+            while (await reader.ReadAsync(cancellationToken))
             {
                 regions.Add(new Region
                 {
-                    RegionId = reader.GetInt32(0),
-                    Name = reader.GetString(1)
+                    RegionId = reader.GetInt32(regionIdOrdinal),
+                    Name = reader.IsDBNull(nameOrdinal) ? string.Empty : reader.GetString(nameOrdinal)
                 });
             }
 
@@ -59,7 +62,7 @@ public sealed class RegionRepository : IRegionRepository
         }
     }
 
-    public async Task<Region?> GetByIdAsync(int regionId)
+    public async Task<Region?> GetByIdAsync(int regionId, CancellationToken cancellationToken = default)
     {
         Guard.Positive(regionId, nameof(regionId));
 
@@ -68,7 +71,7 @@ public sealed class RegionRepository : IRegionRepository
         try
         {
             await using var connection = _connectionFactory.CreateConnection();
-            await connection.OpenAsync();
+            await connection.OpenAsync(cancellationToken);
 
             await using var command = new SqlCommand(GetByIdProcedure, connection)
             {
@@ -77,14 +80,17 @@ public sealed class RegionRepository : IRegionRepository
 
             command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
 
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
-            if (await reader.ReadAsync())
+            if (await reader.ReadAsync(cancellationToken))
             {
+                var regionIdOrdinal = reader.GetOrdinal("RegionId");
+                var nameOrdinal = reader.GetOrdinal("Name");
+
                 return new Region
                 {
-                    RegionId = reader.GetInt32(0),
-                    Name = reader.GetString(1)
+                    RegionId = reader.GetInt32(regionIdOrdinal),
+                    Name = reader.IsDBNull(nameOrdinal) ? string.Empty : reader.GetString(nameOrdinal)
                 };
             }
 

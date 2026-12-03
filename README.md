@@ -30,13 +30,15 @@ Regions.Mvc  ──HTTP/JSON──▶  Regions.Api  ──▶  Regions.Data  ─
 
 ```text
 Regions.Data/
-├── Database/SqlConnectionFactory.cs
+├── Database/SqlConnectionFactory.cs, SqlOptions.cs
+├── Exceptions/DataAccessException.cs
 ├── Interfaces/IRegionRepository.cs, ICommuneRepository.cs
 ├── Models/Region.cs, Commune.cs
 ├── Repositories/RegionRepository.cs, CommuneRepository.cs
+├── Validation/Guard.cs
 └── Docs/TECHNICAL_IMPLEMENTATION.md
 
-Regions.Api/   → Program.cs (DI), Controllers/, appsettings.json
+Regions.Api/   → Program.cs (DI + Options), Controllers/, appsettings.json
 Regions.Mvc/   → Controllers/, Views/, consume la API vía HttpClient
 ```
 
@@ -49,6 +51,16 @@ Cadena de conexión en `Regions.API/appsettings.json` (no hardcodeada):
   "RegionsDatabase": "Server=.;Database=Regions;Trusted_Connection=True;TrustServerCertificate=True"
 }
 ```
+
+Se enlaza mediante **Options pattern** (`SqlOptions`) con `ValidateOnStart`: si la cadena falta, la API falla al arrancar con un mensaje controlado.
+
+También admite **variable de entorno** (tiene prioridad sobre `appsettings.json`), ideal para CI/CD y contenedores:
+
+```powershell
+$env:ConnectionStrings__RegionsDatabase = "Server=.;Database=Regions;Trusted_Connection=True;TrustServerCertificate=True"
+```
+
+> Para secretos reales en producción se recomienda un vault (Key Vault / Secrets Manager) o `dotnet user-secrets` en desarrollo.
 
 ## Procedimientos almacenados requeridos
 
@@ -87,6 +99,17 @@ dotnet build
 dotnet run --project Regions.API
 dotnet run --project Regions.Mvc
 ```
+
+## Seguridad y calidad
+
+- **Parámetros tipados** (`SqlDbType.Int`, `SqlDbType.Xml`) para evitar inferencias y conversiones.
+- **`DataAccessException`** envuelve `SqlException` con mensaje genérico (sin filtrar SQL al cliente) y expone `StoredProcedure`, `IsTimeout`, `IsConnectionError`.
+- **Logging** con `ILogger<T>`: `Information` por operación (sin valores sensibles) y `Error` con la excepción.
+- **Validaciones** (`Guard`): IDs positivos, `additionalInformation` no vacío y XML válido (`XDocument.Parse`).
+- **`CancellationToken`** en todos los métodos async.
+- **Mapeo robusto** por nombre de columna (`GetOrdinal` + `IsDBNull`).
+- **Resiliencia**: `ConnectRetryCount=3` por defecto en la cadena (configurable).
+- **Cadena de conexión** fuera del código (configuración / entorno / vault).
 
 ## Decisiones técnicas
 

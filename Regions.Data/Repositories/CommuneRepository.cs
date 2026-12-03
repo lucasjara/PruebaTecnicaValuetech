@@ -24,7 +24,7 @@ public sealed class CommuneRepository : ICommuneRepository
         _logger = logger;
     }
 
-    public async Task<IReadOnlyList<Commune>> GetByRegionIdAsync(int regionId)
+    public async Task<IReadOnlyList<Commune>> GetByRegionIdAsync(int regionId, CancellationToken cancellationToken = default)
     {
         Guard.Positive(regionId, nameof(regionId));
 
@@ -35,7 +35,7 @@ public sealed class CommuneRepository : ICommuneRepository
             var communes = new List<Commune>();
 
             await using var connection = _connectionFactory.CreateConnection();
-            await connection.OpenAsync();
+            await connection.OpenAsync(cancellationToken);
 
             await using var command = new SqlCommand(GetByRegionIdProcedure, connection)
             {
@@ -44,11 +44,16 @@ public sealed class CommuneRepository : ICommuneRepository
 
             command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
 
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
-            while (await reader.ReadAsync())
+            var communeIdOrdinal = reader.GetOrdinal("CommuneId");
+            var regionIdOrdinal = reader.GetOrdinal("RegionId");
+            var nameOrdinal = reader.GetOrdinal("Name");
+            var additionalInformationOrdinal = reader.GetOrdinal("AdditionalInformation");
+
+            while (await reader.ReadAsync(cancellationToken))
             {
-                communes.Add(MapCommune(reader));
+                communes.Add(MapCommune(reader, communeIdOrdinal, regionIdOrdinal, nameOrdinal, additionalInformationOrdinal));
             }
 
             return communes;
@@ -60,7 +65,7 @@ public sealed class CommuneRepository : ICommuneRepository
         }
     }
 
-    public async Task<Commune?> GetByIdAsync(int regionId, int communeId)
+    public async Task<Commune?> GetByIdAsync(int regionId, int communeId, CancellationToken cancellationToken = default)
     {
         Guard.Positive(regionId, nameof(regionId));
         Guard.Positive(communeId, nameof(communeId));
@@ -70,7 +75,7 @@ public sealed class CommuneRepository : ICommuneRepository
         try
         {
             await using var connection = _connectionFactory.CreateConnection();
-            await connection.OpenAsync();
+            await connection.OpenAsync(cancellationToken);
 
             await using var command = new SqlCommand(GetByIdProcedure, connection)
             {
@@ -80,11 +85,16 @@ public sealed class CommuneRepository : ICommuneRepository
             command.Parameters.Add(new SqlParameter("@RegionId", SqlDbType.Int) { Value = regionId });
             command.Parameters.Add(new SqlParameter("@CommuneId", SqlDbType.Int) { Value = communeId });
 
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
-            if (await reader.ReadAsync())
+            if (await reader.ReadAsync(cancellationToken))
             {
-                return MapCommune(reader);
+                var communeIdOrdinal = reader.GetOrdinal("CommuneId");
+                var regionIdOrdinal = reader.GetOrdinal("RegionId");
+                var nameOrdinal = reader.GetOrdinal("Name");
+                var additionalInformationOrdinal = reader.GetOrdinal("AdditionalInformation");
+
+                return MapCommune(reader, communeIdOrdinal, regionIdOrdinal, nameOrdinal, additionalInformationOrdinal);
             }
 
             return null;
@@ -96,7 +106,7 @@ public sealed class CommuneRepository : ICommuneRepository
         }
     }
 
-    public async Task<bool> UpdateAdditionalInformationAsync(int regionId, int communeId, string additionalInformation)
+    public async Task<bool> UpdateAdditionalInformationAsync(int regionId, int communeId, string additionalInformation, CancellationToken cancellationToken = default)
     {
         Guard.Positive(regionId, nameof(regionId));
         Guard.Positive(communeId, nameof(communeId));
@@ -108,7 +118,7 @@ public sealed class CommuneRepository : ICommuneRepository
         try
         {
             await using var connection = _connectionFactory.CreateConnection();
-            await connection.OpenAsync();
+            await connection.OpenAsync(cancellationToken);
 
             await using var command = new SqlCommand(UpdateProcedure, connection)
             {
@@ -119,7 +129,7 @@ public sealed class CommuneRepository : ICommuneRepository
             command.Parameters.Add(new SqlParameter("@CommuneId", SqlDbType.Int) { Value = communeId });
             command.Parameters.Add(new SqlParameter("@AdditionalInformation", SqlDbType.Xml) { Value = additionalInformation });
 
-            var result = await command.ExecuteScalarAsync();
+            var result = await command.ExecuteScalarAsync(cancellationToken);
 
             return result is not null && result is not DBNull && Convert.ToInt32(result) > 0;
         }
@@ -130,14 +140,19 @@ public sealed class CommuneRepository : ICommuneRepository
         }
     }
 
-    private static Commune MapCommune(SqlDataReader reader)
+    private static Commune MapCommune(
+        SqlDataReader reader,
+        int communeIdOrdinal,
+        int regionIdOrdinal,
+        int nameOrdinal,
+        int additionalInformationOrdinal)
     {
         return new Commune
         {
-            CommuneId = reader.GetInt32(0),
-            RegionId = reader.GetInt32(1),
-            Name = reader.GetString(2),
-            AdditionalInformation = reader.IsDBNull(3) ? null : reader.GetString(3)
+            CommuneId = reader.GetInt32(communeIdOrdinal),
+            RegionId = reader.GetInt32(regionIdOrdinal),
+            Name = reader.IsDBNull(nameOrdinal) ? string.Empty : reader.GetString(nameOrdinal),
+            AdditionalInformation = reader.IsDBNull(additionalInformationOrdinal) ? null : reader.GetString(additionalInformationOrdinal)
         };
     }
 }

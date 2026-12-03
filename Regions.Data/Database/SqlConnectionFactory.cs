@@ -4,6 +4,8 @@ namespace Regions.Data.Database;
 
 public sealed class SqlConnectionFactory
 {
+    private const string DefaultConnectRetryCount = "ConnectRetryCount=3";
+
     private readonly string _connectionString;
 
     public SqlConnectionFactory(string connectionString)
@@ -13,7 +15,9 @@ public sealed class SqlConnectionFactory
             throw new ArgumentException("Connection string cannot be null or empty.", nameof(connectionString));
         }
 
-        _connectionString = connectionString;
+        _connectionString = connectionString.Contains("ConnectRetryCount", StringComparison.OrdinalIgnoreCase)
+            ? connectionString
+            : $"{connectionString.TrimEnd(';')};{DefaultConnectRetryCount}";
     }
 
     public SqlConnection CreateConnection()

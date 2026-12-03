@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Regions.Data.Database;
 using Regions.Data.Interfaces;
 using Regions.Data.Repositories;
@@ -10,9 +11,13 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddOptions<SqlOptions>()
+    .Bind(builder.Configuration.GetSection(SqlOptions.SectionName))
+    .Validate(options => !string.IsNullOrWhiteSpace(options.RegionsDatabase), "Connection string 'RegionsDatabase' is required.")
+    .ValidateOnStart();
+
 builder.Services.AddScoped(sp => new SqlConnectionFactory(
-    builder.Configuration.GetConnectionString("RegionsDatabase")
-        ?? throw new InvalidOperationException("Connection string 'RegionsDatabase' was not found in configuration.")));
+    sp.GetRequiredService<IOptions<SqlOptions>>().Value.RegionsDatabase));
 
 builder.Services.AddScoped<IRegionRepository, RegionRepository>();
 builder.Services.AddScoped<ICommuneRepository, CommuneRepository>();
