@@ -90,11 +90,36 @@ Estructura XML de `InformacionAdicional`:
 
 ## Puesta en marcha
 
+### 1. Base de datos y semilla
+
+```powershell
+.\seed.ps1
+```
+
+Un solo comando: crea la base `Regions` y ejecuta `01_Schema` → `02_StoredProcedures` → `03_Seed`
+(16 regiones, 346 distritos). Usa `-f 65001` para conservar tildes/ñ.
+
+### 2. Aplicaciones
+
 ```powershell
 dotnet restore
 dotnet build
 dotnet run --project Regions.API
 dotnet run --project Regions.Mvc
+```
+
+- API: `http://localhost:5109` (Swagger: `/swagger`)
+- MVC: `http://localhost:5034/Regions`
+
+### 3. Tests
+
+```powershell
+# Con la base Regions creada (seed.ps1)
+$env:REGIONS_TEST_CONNECTION = "Server=(localdb)\MSSQLLocalDB;Database=Regions;Trusted_Connection=True;TrustServerCertificate=True"
+
+dotnet test Regions.Data.Tests
+dotnet test Regions.API.Tests
+dotnet test Regions.MVC.Tests
 ```
 
 ## Seguridad y calidad
