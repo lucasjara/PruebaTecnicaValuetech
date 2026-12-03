@@ -5,7 +5,7 @@ BEGIN
 
     SELECT RegionId, Name
     FROM dbo.Region
-    ORDER BY RegionId;
+    ORDER BY Name;
 END;
 GO
 
@@ -30,7 +30,7 @@ BEGIN
     SELECT DistrictId, RegionId, Name, AdditionalInformation
     FROM dbo.District
     WHERE RegionId = @RegionId
-    ORDER BY DistrictId;
+    ORDER BY Name;
 END;
 GO
 
