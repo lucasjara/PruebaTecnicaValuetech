@@ -4,5 +4,6 @@
   </Folder>
   <Project Path="Regions.API/Regions.API.csproj" />
   <Project Path="Regions.Data/Regions.Data.csproj" />
+  <Project Path="Regions.Data.Tests/Regions.Data.Tests.csproj" />
   <Project Path="Regions.MVC/Regions.MVC.csproj" />
 </Solution>
